@@ -1,6 +1,9 @@
 {
   // Acme service directory address
   "AcmeDirectory": "https://acme-v02.api.letsencrypt.org/directory",
+  // Agree to the terms of the Acme provider
+  "AcmeTermsAccept": false,
+
   // List of domains to apply for (challenge types only support dns-persist-01 and http-01)
   "HostList": [
     {

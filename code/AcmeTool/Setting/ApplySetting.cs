@@ -37,6 +37,8 @@ public class ApplySetting
 
 
     public required Uri AcmeDirectory { get; init; }
+    public required bool AcmeTermsAccept { get; init; }
+
     public required ImmutableList<ApplyHostInfo> HostList { get; init; }
     public required string CertPath { get; init; }
     public required string CertKeyPath { get; init; }

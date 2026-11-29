@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+using AcmeLib.Directory;
 using AcmeLib.Exception;
 using AcmeTool.Exceptions;
 using AcmeTool.Languages;
@@ -81,6 +82,21 @@ MailKitLite  : https://github.com/jstedfast/MailKit
         }
 
         var work = new ApplyCertWorkStep(setting, logger);
+
+        if (!setting.AcmeTermsAccept)
+        {
+            var url = await work.AcmeClient.GetDirectoryInfoAsync();
+            var terms = url.Meta?.TermsOfService?.ToString() ?? string.Empty;
+
+            await logger.LogError(LangString.Cur.AcmeTermsHint, terms);
+
+            await ConsoleHelper.DelayExitAsync();
+            return;
+        }
+
+
+
+
         if (args.IsLoadDnsPersist01Txt)
         {
             await RunWork(ApplyCertWorkController.LoadDnsPersist01Txt, work, args);

@@ -130,4 +130,6 @@ public class CertWorkMessageEn : ICertWorkMessage
     public string DnsPersist01_InputValidateTime => "Enter authorization expiration time: leave blank for no limit, ISO8601/RFC3339 format";
 
     public string DnsPersist01_TxtResult => "TXT record value is as follows";
+
+    public string AcmeTermsHint => "You must accept the terms of the Acme service provider before you can continue to use it.";
 }

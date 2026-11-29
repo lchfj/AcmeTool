@@ -452,4 +452,8 @@ public interface ICertWorkMessage
     /// Txt记录值如下
     /// </summary>
     string DnsPersist01_TxtResult { get; }
+    /// <summary>
+    /// 您必须接受Acme服务提供者的用户协议才能继续使用
+    /// </summary>
+    string AcmeTermsHint { get; }
 }

@@ -129,4 +129,6 @@ public class CertWorkMessageZhCN : ICertWorkMessage
     public string DnsPersist01_InputValidateTime => "输入授权有效时间：空表示不限制，ISO8601/RFC3339格式";
 
     public string DnsPersist01_TxtResult => "Txt记录值如下";
+
+    public string AcmeTermsHint => "您必须接受Acme服务提供者的用户协议才能继续使用";
 }

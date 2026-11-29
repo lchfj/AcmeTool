@@ -9,7 +9,9 @@
     {
       "ChallengeType": "dns-persist-01",
       "Type": "dns",
-      "Value": "example.com"
+      "Value": "example.com",
+      // Dns-Persist-01 记录所在域名，可空
+      "DnsPersist01AncestorDomain": "example.com"
     },
     {
       "ChallengeType": "http-01",

@@ -17,6 +17,10 @@ namespace AcmeTool.Setting;
 public record ApplyHostInfo : IdentifierInfo
 {
     public required string ChallengeType { get; init; }
+    /// <summary>
+    /// DnsPersist01记录值所在域名
+    /// </summary>
+    public string? DnsPersist01AncestorDomain { get; init; }
 
     public IdentifierInfo ToIdentifierInfo()
     {

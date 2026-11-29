@@ -9,7 +9,9 @@
     {
       "ChallengeType": "dns-persist-01",
       "Type": "dns",
-      "Value": "example.com"
+      "Value": "example.com",
+      // Dns-Persist-01 txt record location domain, can be null
+      "DnsPersist01AncestorDomain": "example.com"
     },
     {
       "ChallengeType": "http-01",

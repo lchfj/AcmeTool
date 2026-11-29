@@ -518,48 +518,75 @@ public partial class ApplyCertWorkStep
 
         await Logger.LogInfomation(LangString.Cur.ApplyWork_DomainAuth_Challenge_Start);
 
-        ChallengeInfo? selectedChallenge;
         var setting = Setting.HostList.Find(i => i.Value == domain);
         if (ChallengeType.Http01 == setting?.ChallengeType)
         {
-            using var http01 = Logger.CreateScoped(ChallengeType.Http01);
-
-            var httpChallenge = authContext.GetHttp01(AcmeClient);
-            if (httpChallenge is null)
-            {
-                await Logger.LogError(string.Format(LangString.Cur.ApplyWork_DomainAuth_Http01_Err_NoChallenge, authUrl));
-                throw new BreakWorkException();
-            }
-
-            selectedChallenge = httpChallenge.Challenge;
-
-            await Logger.LogInfomation(LangString.Cur.ApplyWork_DomainAuth_Http01_CreateVerifyFile);
-            var path = Path.Combine(Setting.ChallengeFileDirectory!, httpChallenge.Filename);
-            if (!File.Exists(path))
-            {
-                await File.WriteAllTextAsync(path, httpChallenge.Content);
-            }
-            _challengeFiles.Add(path);
+            await ChallengeHttp01Work(authContext, setting);
         }
         else if (ChallengeType.DnsPersist01 == setting?.ChallengeType)
         {
-            using var dp01 = Logger.CreateScoped(ChallengeType.DnsPersist01);
-
-            selectedChallenge = authContext.GetChallenge(ChallengeType.DnsPersist01);
-            if (selectedChallenge is null)
-            {
-                await Logger.LogError(string.Format(LangString.Cur.ApplyWork_DomainAuth_DnsPersist01_Err_NoChallenge, authUrl));
-                throw new BreakWorkException();
-            }
+            await ChallengeDnsPersist01Work(authContext, setting);
         }
         else
         {
             await Logger.LogError(LangString.Cur.ApplyWork_DomainAuth_Err_Unsupported);
             throw new BreakWorkException();
         }
+    }
+
+    private async Task ChallengeHttp01Work(AcmeResponse<AuthorizationInfo> authContext, ApplyHostInfo setting)
+    {
+
+        using var http01 = Logger.CreateScoped(ChallengeType.Http01);
+
+        var httpChallenge = authContext.GetHttp01(AcmeClient);
+        if (httpChallenge is null)
+        {
+            await Logger.LogError(string.Format(LangString.Cur.ApplyWork_DomainAuth_Http01_Err_NoChallenge, authContext.Location));
+            throw new BreakWorkException();
+        }
+
+        var selectedChallenge = httpChallenge.Challenge;
+
+        await Logger.LogInfomation(LangString.Cur.ApplyWork_DomainAuth_Http01_CreateVerifyFile);
+        var path = Path.Combine(Setting.ChallengeFileDirectory!, httpChallenge.Filename);
+        if (!File.Exists(path))
+        {
+            await File.WriteAllTextAsync(path, httpChallenge.Content);
+        }
+        _challengeFiles.Add(path);
+
 
         await Logger.LogInfomation(LangString.Cur.ApplyWork_DomainAuth_Challenge_Acknowledge);
         await AcmeClient.AcknowledgeChallenge(selectedChallenge.Url);
+    }
+
+    private async Task ChallengeDnsPersist01Work(AcmeResponse<AuthorizationInfo> authContext, ApplyHostInfo setting)
+    {
+        using var dp01 = Logger.CreateScoped(ChallengeType.DnsPersist01);
+
+        var selectedChallenge = authContext.GetChallenge(ChallengeType.DnsPersist01);
+        if (selectedChallenge is null)
+        {
+            await Logger.LogError(string.Format(LangString.Cur.ApplyWork_DomainAuth_DnsPersist01_Err_NoChallenge, authContext.Location));
+            throw new BreakWorkException();
+        }
+
+
+        await Logger.LogInfomation(LangString.Cur.ApplyWork_DomainAuth_Challenge_Acknowledge);
+        if (string.IsNullOrWhiteSpace(setting.DnsPersist01AncestorDomain))
+        {
+            await AcmeClient.AcknowledgeChallenge(selectedChallenge.Url);
+        }
+        else
+        {
+            var acknowledge = new DnsPersist01Acknowledge()
+            {
+                AncestorDomain = setting.DnsPersist01AncestorDomain
+            };
+
+            await AcmeClient.AcknowledgeDnsPersist01Challenge(selectedChallenge.Url, acknowledge);
+        }
     }
 
     private async Task SendOrderErrorInfoAsync(OrderInfo order)

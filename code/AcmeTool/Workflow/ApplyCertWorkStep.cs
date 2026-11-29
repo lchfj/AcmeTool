@@ -204,6 +204,9 @@ public partial class ApplyCertWorkStep
 
     public async Task LoadAcmeAccountAsync()
     {
+        if (AcmeClient.AccountKey is not null && AcmeClient.AccountUrl is not null)
+            return;
+
         using var s = Logger.CreateScoped(LangString.Cur.ApplyWork_LoadAccount_Scope);
 
         var accountKey = await EncryptHelper.LoadKeyFromFileAsync(AccountKeyPath);
@@ -244,6 +247,9 @@ public partial class ApplyCertWorkStep
         await Logger.LogInfomation(LangString.Cur.ApplyWork_CheckCurrent_NeedUpdate);
 
         await Logger.LogInfomation(LangString.Cur.ApplyWork_CheckCurrent_CheckLast);
+
+        // 后面需要账户参与，加载账户信息
+        await LoadAcmeAccountAsync();
 
         var lastRecord = ApplyRecord.LoadLast(Setting.AcmeDirectory, AcmeClient.AccountKey!, Setting.HostList);
         if (lastRecord is null)

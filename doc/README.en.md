@@ -32,17 +32,18 @@ There are three versions of the binary files included.
 
 
 To store the Acme account key and historical application information, please specify a fixed working directory before launching this application. The final generated working directory structure is as follows
+
 | File | Explanation |
 |--|--|
 | setting.json | The default configuration file storage location can be changed in the startup parameters. |
 | orders | Order information storage directory |
-| - account.key | Acme account key (encrypted storage, reused when in the same working directory, does not distinguish between CAs) |
-| - [xxxxxxxx] | The directory in Base64Url format, different application configurations use different directories to distinguish each other. |
-| - - [xxxxxxxx] | Timestamp format directory, information of multiple orders applied for under the same configuration, logs and backups |
-| - - - order.json | Simple information of the order |
-| - - - cert.log| Certificate Application Log |
-| - - - cert.crt | Certificate backup |
-| - - - cert.key | Certificate key (encrypted storage) |
+| — account.key | Acme account key (encrypted storage, reused when in the same working directory, does not distinguish between CAs) |
+| — [xxxxxxxx] | The directory in Base64Url format, different application configurations use different directories to distinguish each other. |
+| —— [xxxxxxxx] | Timestamp format directory, information of multiple orders applied for under the same configuration, logs and backups |
+| ——— order.json | Simple information of the order |
+| ——— cert.log| Certificate Application Log |
+| ——— cert.crt | Certificate backup |
+| ——— cert.key | Certificate key (encrypted storage) |
 
 ### Startup parameters
 

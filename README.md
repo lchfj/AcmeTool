@@ -35,17 +35,18 @@ dotnet tool install --global AcmeTool
 ### 工作目录
 
 为存储Acme账户密钥及历史申请信息，请在通过启动本应用前指定固定的工作目录，最终生成的工作目录结构如下。
+
 | 文件 | 说明 |
 |--|--|
 | setting.json | 默认的配置文件存放地址，可在启动参数中更改 |
 | orders | 订单信息存储目录 |
-| - account.key | Acme账户密钥（加密存储，同工作目录时复用，不区分CA） |
-| - [xxxxxxxx] | Base64Url格式的目录，不同申请配置使用不同目录以区分 |
-| - - [xxxxxxxx] | 时间戳格式的目录，相同配置下多次申请的订单信息、日志及备份 |
-| - - - order.json | 订单简易信息 |
-| - - - cert.log| 证书申请日志 |
-| - - - cert.crt | 证书备份 |
-| - - - cert.key | 证书密钥（加密存储） |
+| — account.key | Acme账户密钥（加密存储，同工作目录时复用，不区分CA） |
+| — [xxxxxxxx] | Base64Url格式的目录，不同申请配置使用不同目录以区分 |
+| —— [xxxxxxxx] | 时间戳格式的目录，相同配置下多次申请的订单信息、日志及备份 |
+| ——— order.json | 订单简易信息 |
+| ——— cert.log| 证书申请日志 |
+| ——— cert.crt | 证书备份 |
+| ——— cert.key | 证书密钥（加密存储） |
 
 ### 启动参数
 

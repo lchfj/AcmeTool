@@ -43,9 +43,16 @@ public partial class ApplyRecord
 
     public async Task UpdateOrderInfo(AcmeResponse<OrderInfo> order)
     {
+        var location = order.Location;
+        if (location is null)
+        {
+            var exist = await LoadOrderInfo();
+            location = exist?.OrderUrl;
+        }
+
         var or = new OrderLite()
         {
-            OrderUrl = order.Location!,
+            OrderUrl = location!,
             Status = order.Content.Status,
             Expires = order.Content.Expires,
         };

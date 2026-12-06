@@ -41,6 +41,18 @@ public interface ICertWorkMessage
     /// </summary>
     string ApplyWork_CheckApply_Err_NoHostList { get; }
     /// <summary>
+    /// 未配置主机名
+    /// </summary>
+    string ApplyWork_CheckApply_Err_NoValue { get; }
+    /// <summary>
+    /// 主机名中不能包含空白字符
+    /// </summary>
+    string ApplyWork_CheckApply_Err_NotAllowBlank { get; }
+    /// <summary>
+    /// 主机名不是有效的IP地址
+    /// </summary>
+    string ApplyWork_CheckApply_Err_NotIpValue { get; }
+    /// <summary>
     /// 泛域名【{0}】不可使用【{1}】认证
     /// </summary>
     string ApplyWork_CheckApply_Err_WildcardNotSupportHttp01 { get; }
@@ -265,6 +277,10 @@ public interface ICertWorkMessage
     /// 【{0}】不包含【dns-persist-01】认证，申请终止
     /// </summary>
     string ApplyWork_DomainAuth_DnsPersist01_Err_NoChallenge { get; }
+    /// <summary>
+    /// 未找到【{0}】设置的挑战方式
+    /// </summary>
+    string ApplyWork_DomainAuth_ChallengeTypeNotFound { get; }
     /// <summary>
     /// 设置的申请方式不在支持的范围中
     /// </summary>

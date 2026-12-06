@@ -10,6 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+using System.Net;
+using System.Net.Sockets;
 using AcmeLib.Identifier;
 
 namespace AcmeTool.Setting;
@@ -30,4 +32,26 @@ public record ApplyHostInfo : IdentifierInfo
             Value = Value,
         };
     }
+
+    public bool EqualsAcmeResponse(IdentifierInfo? other, bool wildcard)
+    {
+        if (other is null)
+            return false;
+
+        if (Type != other.Type)
+            return false;
+
+        if (Type == IdentifierType.Ip)
+        {
+            return IPAddress.TryParse(Value, out var ip1)
+                && ip1.AddressFamily is AddressFamily.InterNetwork or AddressFamily.InterNetworkV6
+                && IPAddress.TryParse(other.Value, out var ip2)
+                && ip1.Equals(ip2);
+        }
+
+        var ov = wildcard ? "*." + other.Value : other.Value;
+
+        return Value.Equals(ov, StringComparison.OrdinalIgnoreCase);
+    }
+
 }

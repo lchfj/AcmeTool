@@ -14,6 +14,9 @@ public class CertWorkMessageEn : ICertWorkMessage
     public string ApplyWork_CheckApply_ScopedTitle => "Application Configuration Check";
     public string ApplyWork_CheckApply_Start => "Start Verifying Configuration";
     public string ApplyWork_CheckApply_Err_NoHostList => "Domain list is not configured";
+    public string ApplyWork_CheckApply_Err_NoValue => "Domain value is empty";
+    public string ApplyWork_CheckApply_Err_NotAllowBlank => "Domain value can not have blank char.";
+    public string ApplyWork_CheckApply_Err_NotIpValue => "Domain name value is not a valid IP address.";
     public string ApplyWork_CheckApply_Err_WildcardNotSupportHttp01 => "Wildcard domain [{0}] cannot use [{1}] authentication";
     public string ApplyWork_CheckApply_Err_IpNotSupportDns01 => "IP address [{0}] cannot use [{1}] authentication";
     public string ApplyWork_CheckApply_Err_InvalidChallengeType => "Authentication method [{1}] configured for [{0}] is invalid";
@@ -65,6 +68,7 @@ public class CertWorkMessageEn : ICertWorkMessage
     public string ApplyWork_DomainAuth_Http01_Err_NoChallenge => "[{0}] does not contain [http-01] challenge, application terminated";
     public string ApplyWork_DomainAuth_Http01_CreateVerifyFile => "Generate verification file";
     public string ApplyWork_DomainAuth_DnsPersist01_Err_NoChallenge => "[{0}] does not contain [dns-persist-01] challenge, application terminated";
+    public string ApplyWork_DomainAuth_ChallengeTypeNotFound => "No challenge type setting for [{0}] was found.";
     public string ApplyWork_DomainAuth_Err_Unsupported => "Selected authentication method is not supported";
     public string ApplyWork_DomainAuth_Challenge_Acknowledge => "Acknowledge challenge";
     public string ApplyWork_SendError_OrderError => "Invalid order:";

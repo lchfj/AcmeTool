@@ -13,6 +13,9 @@ public class CertWorkMessageZhCN : ICertWorkMessage
     public string ApplyWork_CheckApply_ScopedTitle => "申请配置检查";
     public string ApplyWork_CheckApply_Start => "开始校验配置";
     public string ApplyWork_CheckApply_Err_NoHostList => "未配置域名列表";
+    public string ApplyWork_CheckApply_Err_NoValue => "未配置主机名";
+    public string ApplyWork_CheckApply_Err_NotAllowBlank => "主机名中不能包含空白字符";
+    public string ApplyWork_CheckApply_Err_NotIpValue => "主机名不是有效的IP地址";
     public string ApplyWork_CheckApply_Err_WildcardNotSupportHttp01 => "泛域名【{0}】不可使用【{1}】认证";
     public string ApplyWork_CheckApply_Err_IpNotSupportDns01 => "IP地址【{0}】不可使用【{1}】认证";
     public string ApplyWork_CheckApply_Err_InvalidChallengeType => "【{0}】配置的认证方式【{1}】无效";
@@ -64,6 +67,7 @@ public class CertWorkMessageZhCN : ICertWorkMessage
     public string ApplyWork_DomainAuth_Http01_Err_NoChallenge => "【{0}】不包含【http-01】认证，申请终止";
     public string ApplyWork_DomainAuth_Http01_CreateVerifyFile => "生成验证文件";
     public string ApplyWork_DomainAuth_DnsPersist01_Err_NoChallenge => "【{0}】不包含【dns-persist-01】认证，申请终止";
+    public string ApplyWork_DomainAuth_ChallengeTypeNotFound => "未找到【{0}】设置的挑战方式";
     public string ApplyWork_DomainAuth_Err_Unsupported => "设置的申请方式不在支持的范围中";
     public string ApplyWork_DomainAuth_Challenge_Acknowledge => "提交挑战";
     public string ApplyWork_SendError_OrderError => "订单无效：";

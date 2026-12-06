@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Net;
 using System.Security.Authentication;
@@ -18,6 +19,7 @@ using AcmeLib.Authorization;
 using AcmeLib.Cert;
 using AcmeLib.Challenge;
 using AcmeLib.HttpClient;
+using AcmeLib.Identifier;
 using AcmeLib.Key;
 using AcmeLib.Order;
 using AcmeLib.Renewal;
@@ -30,7 +32,16 @@ namespace AcmeTool.Workflow;
 
 public partial class ApplyCertWorkStep
 {
-    private readonly string AccountKeyPath = Path.GetFullPath(Path.Combine("orders", "account.key"));
+    private static readonly string AccountKeyPath;
+
+    static ApplyCertWorkStep()
+    {
+        var dir = Path.GetFullPath("orders");
+        Directory.CreateDirectory(dir);
+
+        AccountKeyPath = Path.Combine(dir, "account.key");
+    }
+
 
     private readonly HashSet<string> _challengeFiles;
 
@@ -72,6 +83,24 @@ public partial class ApplyCertWorkStep
             var existsHttp01 = false;
             foreach (var item in Setting.HostList)
             {
+                if (string.IsNullOrEmpty(item.Value))
+                {
+                    errorMessageList.Add(LangString.Cur.ApplyWork_CheckApply_Err_NoValue);
+                    continue;
+                }
+                else if (item.Value.Any(char.IsWhiteSpace))
+                {
+                    errorMessageList.Add(LangString.Cur.ApplyWork_CheckApply_Err_NotAllowBlank);
+                    continue;
+                }
+                else if (item.Type == AcmeLib.Identifier.IdentifierType.Ip)
+                {
+                    if (!IPAddress.TryParse(item.Value, out _))
+                    {
+                        errorMessageList.Add(LangString.Cur.ApplyWork_CheckApply_Err_NotIpValue);
+                    }
+                }
+
                 if (ChallengeType.Http01.Equals(item.ChallengeType))
                 {
                     existsHttp01 = true;
@@ -110,7 +139,7 @@ public partial class ApplyCertWorkStep
         {
             errorMessageList.Add(LangString.Cur.ApplyWork_CheckApply_Err_NoCertPath);
         }
-        else if (!Directory.Exists(Path.GetDirectoryName(Setting.CertPath)))
+        else if (DirectoryNotExist(Setting.CertPath))
         {
             errorMessageList.Add(LangString.Cur.ApplyWork_CheckApply_Err_CertDirNotExist);
         }
@@ -120,7 +149,7 @@ public partial class ApplyCertWorkStep
         {
             errorMessageList.Add(LangString.Cur.ApplyWork_CheckApply_Err_NoCertKeyPath);
         }
-        else if (!Directory.Exists(Path.GetDirectoryName(Setting.CertKeyPath)))
+        else if (DirectoryNotExist(Setting.CertKeyPath))
         {
             errorMessageList.Add(LangString.Cur.ApplyWork_CheckApply_Err_CertKeyDirNotExist);
         }
@@ -135,6 +164,13 @@ public partial class ApplyCertWorkStep
             await Logger.LogError(errorMessageList);
             return false;
         }
+    }
+
+    private static bool DirectoryNotExist(string path)
+    {
+        var file = new FileInfo(path);
+        var dir = file.Directory;
+        return dir is null || !dir.Exists;
     }
 
     public async Task<bool> CheckHttp01HostAsync()
@@ -332,11 +368,8 @@ public partial class ApplyCertWorkStep
         if (cert is null)
             return UpdateSateEnum.NormalUpdate;
 
-        if (!cert.AlternativeName.SetEquals(Setting.HostList.Select(i => i.ToIdentifierInfo())))
-        {
-            // 当前证书的使用者与设置不符
+        if (!AlternativeEquals(cert.AlternativeName, Setting.HostList))
             return UpdateSateEnum.NormalUpdate;
-        }
 
         var now = DateTimeOffset.UtcNow;
 
@@ -392,6 +425,12 @@ public partial class ApplyCertWorkStep
         }
     }
 
+    private static bool AlternativeEquals(FrozenSet<IdentifierInfo> names, ImmutableList<ApplyHostInfo> hostList)
+    {
+        return names.Count == hostList.Count
+            && names.All(c => hostList.Any(h => h.EqualsAcmeResponse(c, false)));
+    }
+
     public void SetApplyRecord(ApplyRecord record)
     {
         ApplyExtendSetting = record;
@@ -424,7 +463,7 @@ public partial class ApplyCertWorkStep
             if (cycleIndex > 100)
             {
                 await Logger.LogError(LangString.Cur.ApplyWork_ApplyCert_Err_ApplyCycleTimeout);
-                return;
+                throw new BreakWorkException();
             }
             cycleIndex++;
 
@@ -453,7 +492,7 @@ public partial class ApplyCertWorkStep
                     break;
                 default:
                     await Logger.LogError(string.Format(LangString.Cur.ApplyWork_ApplyCert_Err_OrderStatusInvalid, order.Status));
-                    return;
+                    throw new BreakWorkException();
             }
 
             await Logger.LogInfomation(LangString.Cur.ApplyWork_ApplyCert_WaitNextCycle);
@@ -518,12 +557,17 @@ public partial class ApplyCertWorkStep
 
         await Logger.LogInfomation(LangString.Cur.ApplyWork_DomainAuth_Challenge_Start);
 
-        var setting = Setting.HostList.Find(i => i.Value == domain);
-        if (ChallengeType.Http01 == setting?.ChallengeType)
+        var setting = Setting.HostList.Find(i => i.EqualsAcmeResponse(auth.Identifier, auth.Wildcard));
+        if (setting is null)
+        {
+            await Logger.LogError(string.Format(LangString.Cur.ApplyWork_DomainAuth_ChallengeTypeNotFound, domain));
+            throw new BreakWorkException();
+        }
+        else if (ChallengeType.Http01 == setting.ChallengeType)
         {
             await ChallengeHttp01Work(authContext, setting);
         }
-        else if (ChallengeType.DnsPersist01 == setting?.ChallengeType)
+        else if (ChallengeType.DnsPersist01 == setting.ChallengeType)
         {
             await ChallengeDnsPersist01Work(authContext, setting);
         }
@@ -610,7 +654,7 @@ public partial class ApplyCertWorkStep
                 var domain = (auth.Wildcard ? "*." : "") + auth.Identifier.Value;
                 using var socopDomain = Logger.CreateScoped(domain);
 
-                var error = auth.Challenges.FirstOrDefault()?.Error;
+                var error = auth.Challenges.FirstOrDefault(e => e.Error is not null)?.Error;
                 await Logger.LogError(LangString.Cur.ApplyWork_SendError_DomainError_AuthFail, error);
                 break;
             }
